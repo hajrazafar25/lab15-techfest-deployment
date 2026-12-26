@@ -1,0 +1,39 @@
+
+---
+- name: Configure Tech Fest Website
+  hosts: webservers
+  become: yes
+
+  tasks:
+
+    - name: Update package list
+      apt:
+       update_cache: yes
+       cache_valid_time: 3600
+
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Create Tech Fest webpage
+      copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>University Tech Fest</title>
+          </head>
+          <body>
+              <h1>Welcome to University Tech Fest 2026!</h1>
+              <h2>Server: {{ ansible_hostname }}</h2>
+              <p>Website deployed automatically using Terraform and Ansible.</p>
+          </body>
+          </html>
+        dest: /var/www/html/index.html
+
+    - name: Start Nginx service
+      service:
+        name: nginx
+        state: started
+        enabled: yes
